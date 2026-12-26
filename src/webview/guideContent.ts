@@ -44,6 +44,8 @@ export const SIDEBAR = {
 	noChanges: { ja: '変更されたファイルはありません', en: 'No changed files' },
 	noDescription: { ja: '(説明なし)', en: '(no description set)' },
 	conflict: { ja: 'コンフリクトがあります', en: 'This change has conflicts' },
+	switchRepo: { ja: 'リポジトリを切り替え', en: 'Switch Repository' },
+	repoLocation: { ja: '場所', en: 'Location' },
 } satisfies Record<string, L>;
 
 export const QUICK_ACTIONS: SidebarAction[] = [
@@ -137,6 +139,7 @@ export const UI = {
 		ja: 'このワークスペースに Jujutsu リポジトリが見つかりません。',
 		en: 'No Jujutsu repository was found in this workspace.',
 	},
+	switchRepo: { ja: 'リポジトリを切り替え', en: 'Switch repository' },
 	refresh: { ja: '更新', en: 'Refresh' },
 	apply: { ja: '適用', en: 'Apply' },
 	execute: { ja: '実行する', en: 'Run' },

@@ -68,6 +68,12 @@
 				"category": "JJ Lens"
 			},
 			{
+				"command": "jj-lens.selectRepository",
+				"title": "Switch Repository…",
+				"category": "JJ Lens",
+				"icon": "$(repo)"
+			},
+			{
 				"command": "jj-lens.refresh",
 				"title": "Refresh",
 				"category": "JJ Lens",
@@ -261,6 +267,11 @@
 			],
 			"view/title": [
 				{
+					"command": "jj-lens.selectRepository",
+					"when": "view == jj-lens.workingCopy && jj-lens.hasMultipleRepos",
+					"group": "navigation@0"
+				},
+				{
 					"command": "jj-lens.describe",
 					"when": "view == jj-lens.workingCopy && jj-lens.hasRepo",
 					"group": "navigation@1"
@@ -433,12 +444,18 @@
 					"default": 200,
 					"minimum": 1,
 					"description": "Maximum number of revisions and operations to load."
+				},
+				"jj-lens.scanDepth": {
+					"type": "integer",
+					"default": 6,
+					"minimum": 0,
+					"description": "Maximum directory depth to recursively scan for Jujutsu (.jj) repositories inside workspace folders. Set to 0 to only check workspace roots."
 				}
 			}
 		}
 	},
 	"activationEvents": [
-		"workspaceContains:.jj"
+		"workspaceContains:**/.jj"
 	],
 	"engines": {
 		"vscode": "^1.90.0"
