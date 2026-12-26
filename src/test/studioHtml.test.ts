@@ -69,8 +69,13 @@ suite('studio rendering', () => {
 	});
 
 	test('nothing rendered uses inline styles or handlers (the CSP would block them)', () => {
+		const repos = [
+			{ root: '/ws/apps/web', name: 'web', location: 'apps/web' },
+			{ root: '/ws/packages/core', name: 'core', location: 'packages/core' },
+		];
 		const all = [
 			renderHeader('ja', '/repo'),
+			renderHeader('ja', '/ws/apps/web', repos),
 			renderGraph({ lang: 'ja', revset: '', revisions: REVS, selected: 'c3' }),
 			renderInspector({ lang: 'ja', rev: REVS[0], files: [], evolog: [], revisions: REVS }),
 			renderOperations('ja', []),
@@ -90,6 +95,22 @@ suite('studio rendering', () => {
 		assert.strictEqual(count(html, 'class="tab-btn"'), 4);
 		assert.ok(html.includes('日本語') && html.includes('English'));
 		assert.ok(html.includes('data-cli="jj absorb"'));
+	});
+
+	test('the header shows repository location and selector when multiple repos exist', () => {
+		const single = renderHeader('ja', '/ws/apps/web', [{ root: '/ws/apps/web', name: 'web', location: 'apps/web' }]);
+		assert.ok(single.includes('class="repo-loc">apps/web</span>'));
+		assert.ok(single.includes('class="repo-path">/ws/apps/web</span>'));
+		assert.ok(!single.includes('<select'));
+
+		const multi = renderHeader('en', '/ws/packages/core', [
+			{ root: '/ws/apps/web', name: 'web', location: 'apps/web' },
+			{ root: '/ws/packages/core', name: 'core', location: 'packages/core' },
+		]);
+		assert.ok(multi.includes('<select class="repo-select" data-change-type="selectRepo"'));
+		assert.strictEqual(count(multi, '<option '), 2);
+		assert.ok(multi.includes('value="/ws/packages/core" selected>core (packages/core)</option>'));
+		assert.ok(multi.includes('apps/web'));
 	});
 
 	test('the graph draws one row and one node per revision, with badges', () => {

@@ -141,11 +141,39 @@ header {
 .repo {
 	flex: 1;
 	min-width: 0;
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px;
+	font-family: var(--mono);
+}
+
+.repo-select {
+	max-width: 280px;
+	padding: 3px 8px;
+	border: 1px solid var(--vscode-dropdown-border, var(--line));
+	border-radius: 4px;
+	color: var(--vscode-dropdown-foreground, var(--vscode-foreground));
+	background: var(--vscode-dropdown-background, var(--vscode-editor-background));
+	font-family: var(--mono);
+	font-size: 0.95em;
+	cursor: pointer;
+}
+
+.repo-loc {
+	flex: none;
+	padding: 1px 6px;
+	border: 1px solid var(--line);
+	border-radius: 4px;
+	color: var(--vscode-foreground);
+	background: var(--vscode-editor-background);
+}
+
+.repo-path {
+	min-width: 0;
 	overflow: hidden;
 	text-overflow: ellipsis;
 	white-space: nowrap;
-	text-align: right;
-	font-family: var(--mono);
 }
 
 .lang {

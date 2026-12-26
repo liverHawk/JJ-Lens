@@ -2,6 +2,7 @@
 // function of its arguments; the webview script only swaps the results in and
 // reports clicks back. This file must not import 'vscode'.
 
+import { RepoEntry } from '../jj/discover';
 import { computeGraphLayout, GraphLayout, LayoutEdge, SimNode, simulate } from '../jj/graph';
 import {
 	displayBookmarks,
@@ -269,7 +270,36 @@ ${tabs
 </html>`;
 }
 
-export function renderHeader(lang: Lang, root: string | undefined): string {
+function renderRepoControl(lang: Lang, root: string | undefined, repos?: readonly RepoEntry[]): string {
+	if (repos && repos.length > 1) {
+		const options = repos
+			.map(
+				(entry) =>
+					`<option value="${esc(entry.root)}"${entry.root === root ? ' selected' : ''}>${esc(`${entry.name} (${entry.location})`)}</option>`,
+			)
+			.join('');
+		const active = repos.find((entry) => entry.root === root);
+		const pathHint = active ? `<span class="repo-path" title="${esc(active.root)}">${esc(active.root)}</span>` : '';
+		return (
+			`<div class="repo" title="${esc(root ?? '')}">` +
+			`<select class="repo-select" data-change-type="selectRepo" aria-label="${esc(tr(lang, UI.switchRepo))}">${options}</select>` +
+			pathHint +
+			`</div>`
+		);
+	}
+	if (repos && repos.length === 1) {
+		const entry = repos[0];
+		return (
+			`<div class="repo" title="${esc(entry.root)}">` +
+			`<span class="repo-loc">${esc(entry.location)}</span>` +
+			`<span class="repo-path">${esc(entry.root)}</span>` +
+			`</div>`
+		);
+	}
+	return `<div class="repo" title="${esc(root ?? '')}">${esc(root ?? tr(lang, UI.noRepo))}</div>`;
+}
+
+export function renderHeader(lang: Lang, root: string | undefined, repos?: readonly RepoEntry[]): string {
 	const tabs = (Object.keys(TAB_TITLES) as StudioTab[])
 		.map(
 			(tab, index) =>
@@ -289,7 +319,7 @@ export function renderHeader(lang: Lang, root: string | undefined): string {
 	return (
 		`<div class="top">` +
 		`<div class="brand"><span class="logo">JJ Lens Studio</span><span class="sub">${esc(tr(lang, UI.subtitle))}</span></div>` +
-		`<div class="repo" title="${esc(root ?? '')}">${esc(root ?? tr(lang, UI.noRepo))}</div>` +
+		renderRepoControl(lang, root, repos) +
 		`<div class="lang">${langButton('ja', '日本語')}${langButton('en', 'English')}</div>` +
 		`</div>` +
 		`<div class="toolbar">${tools}${button(lang, { label: `⟳ ${tr(lang, UI.refresh)}`, msg: { type: 'refresh' }, kind: 'ghost' })}</div>` +

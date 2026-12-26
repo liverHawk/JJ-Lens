@@ -184,6 +184,13 @@
 		}
 	});
 
+	document.addEventListener('change', (event) => {
+		const target = event.target;
+		if (target instanceof HTMLSelectElement && target.dataset.changeType) {
+			post({ type: target.dataset.changeType, value: target.value });
+		}
+	});
+
 	document.addEventListener('keydown', (event) => {
 		if (event.key === 'Escape' && !byId('modal').hidden) {
 			closeModal();

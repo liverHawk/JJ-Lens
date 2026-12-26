@@ -185,7 +185,7 @@ export class StudioPanel implements vscode.Disposable {
 		this.post({
 			type: 'render',
 			regions: {
-				header: renderHeader(this.lang.get(), repo?.root),
+				header: renderHeader(this.lang.get(), repo?.root, this.ctx.repositories()),
 				graph: this.graphHtml(),
 				inspector: this.inspectorHtml(),
 				'tab-ops': renderOperations(this.lang.get(), operations),
@@ -249,7 +249,7 @@ export class StudioPanel implements vscode.Disposable {
 		this.post({
 			type: 'render',
 			regions: {
-				header: renderHeader(lang, this.ctx.repo()?.root),
+				header: renderHeader(lang, this.ctx.repo()?.root, this.ctx.repositories()),
 				clibar: renderCliBar(lang),
 				'tab-atlas': renderAtlas(lang),
 				'tab-recipes': renderRecipes(lang),
@@ -338,8 +338,16 @@ export class StudioPanel implements vscode.Disposable {
 				return;
 
 			case 'refresh':
-				this.ctx.refresh();
+				await this.ctx.rescanRepositories();
 				return;
+
+			case 'selectRepo': {
+				const target = text(message.value);
+				if (target) {
+					await this.ctx.selectRepository(target);
+				}
+				return;
+			}
 
 			case 'lang':
 				// Storing the language refreshes the data-driven regions.
