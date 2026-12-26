@@ -6,6 +6,19 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-26
+
+### Added
+
+- **Recursive Repository Discovery**: Automatically scans inside opened workspace folders (up to `jj-lens.scanDepth`, default `6`) to detect nested `.jj` repositories as well as secondary workspaces.
+- **Repository Switching**: Added `JJ Lens: Switch Repository…` (`jj-lens.selectRepository`) command, a view title switch button when multiple repositories exist, and a repository selector dropdown in the JJ Lens Studio header.
+- **Repository Location Display**: Shows the active repository's relative location within the workspace and full path in the Working Copy sidebar, status bar, and JJ Lens Studio header.
+
+### Changed
+
+- Updated `activationEvents` to `workspaceContains:**/.jj` so the extension activates even when `.jj` is in a subdirectory.
+- `Refresh` now rescans workspace folders for newly initialized or removed `.jj` repositories.
+
 ## [0.0.1] - 2026-11-17
 
 ### Added

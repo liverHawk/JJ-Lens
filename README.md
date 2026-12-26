@@ -13,14 +13,14 @@ See, operate and understand [Jujutsu](https://jj-vcs.github.io/jj/) (`jj`) from 
 ### ✨ Features
 
 1. **Sidebar (JJ Lens icon in the Activity Bar)**
-   - **Working Copy (`@`)**: Shows the change ID (with shortest unique prefix highlighted), description, bookmarks, conflict state of `@`, and its changed files. Click a file for an editable diff; inline buttons open the file, discard its changes, describe `@`, or commit it.
+   - **Working Copy (`@`)**: Recursively detects `.jj` repositories inside opened workspace folders, displays the active repository and its location (click or use the view title icon to switch when multiple repositories exist), and shows the change ID (with shortest unique prefix highlighted), description, bookmarks, conflict state of `@`, and its changed files. Click a file for an editable diff; inline buttons open the file, discard its changes, describe `@`, or commit it.
    - **Quick Actions & Guide**: Opens JJ Lens Studio, runs everyday operations (`new`, `commit`, `describe`, `squash`, `absorb`, `undo`, `git fetch`/`push`), and jumps straight to a guide section.
 
 2. **Status Bar Integration**
-   - Displays `jj: @ <change id> "<subject>"` in the status bar — click to open **JJ Lens Studio**.
+   - Displays `jj: @ <change id> "<subject>"` (including the repository location when in a subdirectory or when multiple repositories are detected) in the status bar — click to open **JJ Lens Studio**.
 
 3. **JJ Lens Studio (Editor Area Webview)**
-   - Run **JJ Lens: Open JJ Lens Studio** for a full-featured visual interface with four tabs, a language switch (`日本語` / `English`), and a bottom command bar:
+   - Run **JJ Lens: Open JJ Lens Studio** for a full-featured visual interface with four tabs, a repository location display and switcher (when multiple repositories exist), a language switch (`日本語` / `English`), and a bottom command bar:
      - **Visual Graph & GUI**:
        - An SVG commit graph with colored lanes; `@` has a green ring, immutable revisions a lock, conflicts a red badge, and empty changes a dashed node. Bookmarks and tags are colored pills.
        - A revset filter with one-click preset chips (`trunk()..@`, `mine()`, `all()`, `conflicts()`, `mutable()`).
@@ -36,15 +36,16 @@ See, operate and understand [Jujutsu](https://jj-vcs.github.io/jj/) (`jj`) from 
 ### 📋 Requirements
 
 - `jj` ([Jujutsu](https://jj-vcs.github.io/jj/)) must be installed (developed against `0.47`).
-- The workspace folder must contain a Jujutsu repository (`.jj`).
+- The workspace folder (or any subdirectory within `jj-lens.scanDepth`) must contain a Jujutsu repository (`.jj`).
 
 ### ⚙️ Settings
 
-| Setting            | Default | Description                                                         |
-| ------------------ | ------- | ------------------------------------------------------------------- |
-| `jj-lens.jjPath`   | `jj`    | Path to the `jj` executable.                                        |
-| `jj-lens.revset`   | `""`    | Revset shown in the graph. Empty uses jj's default (`revsets.log`). |
-| `jj-lens.logLimit` | `200`   | Maximum number of revisions and operations to load.                 |
+| Setting             | Default | Description                                                                                                                   |
+| ------------------- | ------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `jj-lens.jjPath`    | `jj`    | Path to the `jj` executable.                                                                                                  |
+| `jj-lens.revset`    | `""`    | Revset shown in the graph. Empty uses jj's default (`revsets.log`).                                                           |
+| `jj-lens.logLimit`  | `200`   | Maximum number of revisions and operations to load.                                                                           |
+| `jj-lens.scanDepth` | `6`     | Maximum directory depth to recursively scan for Jujutsu (`.jj`) repositories inside workspace folders (`0` checks root only). |
 
 ### ⌨️ Major Commands
 
@@ -53,6 +54,7 @@ All commands are available in the Command Palette (`F1` or `Ctrl+Shift+P` / `Cmd
 | Command                                                    | Description                                                       |
 | ---------------------------------------------------------- | ----------------------------------------------------------------- |
 | `JJ Lens: Open JJ Lens Studio`                             | Open the interactive visual graph, inspector, timeline, and guide |
+| `JJ Lens: Switch Repository…`                              | Switch between Jujutsu repositories detected in the workspace     |
 | `JJ Lens: New Change`                                      | Create a new change (`jj new`)                                    |
 | `JJ Lens: New Merge Change…`                               | Create a merge change from multiple parents                       |
 | `JJ Lens: Commit (Describe @ and Start a New Change)…`     | Describe `@` and create a new working copy change (`jj commit`)   |
@@ -71,7 +73,6 @@ All commands are available in the Command Palette (`F1` or `Ctrl+Shift+P` / `Cmd
 - The Before/After prediction is computed from the revisions on screen; revisions outside the current revset are not taken into account.
 - Splitting and moving work on whole files, not on hunks.
 - Squashing two described revisions keeps the destination's description.
-- Only the first `jj` repository found among the workspace folders is shown.
 - Diffs of merge revisions compare against the first parent only.
 
 ---
@@ -85,14 +86,14 @@ All commands are available in the Command Palette (`F1` or `Ctrl+Shift+P` / `Cmd
 ### ✨ 主な機能 (Features)
 
 1. **サイドバー（アクティビティバーの JJ Lens アイコン）**
-   - **Working Copy (`@`)**: 現在の作業コピー（`@`）の Change ID（最短ユニークプレフィックスを強調表示）・説明文・ブックマーク・コンフリクト状態・変更ファイル一覧を表示します。ファイルをクリックすると編集可能な Diff を開け、インラインボタンからファイルを開く・変更破棄・説明編集・コミットを即座に行えます。
+   - **Working Copy (`@`)**: 開いているワークスペースフォルダ配下にある `.jj` リポジトリを再帰的に検知し、現在のリポジトリ名と配置場所を表示します（複数ある場合はクリックまたはタイトルバーのアイコンから切り替え可能）。作業コピー（`@`）の Change ID（最短ユニークプレフィックスを強調表示）・説明文・ブックマーク・コンフリクト状態・変更ファイル一覧を表示し、ファイルをクリックすると編集可能な Diff を開け、インラインボタンからファイルを開く・変更破棄・説明編集・コミットを即座に行えます。
    - **Quick Actions & Guide**: JJ Lens Studio の起動や、日常的な操作（`new`, `commit`, `describe`, `squash`, `absorb`, `undo`, `git fetch`/`push`）の実行、ガイドの各トピックへの直接ジャンプが可能です。
 
 2. **ステータスバー連携**
-   - ステータスバーに `jj: @ <change id> "<subject>"` を常時表示し、クリックひとつで **JJ Lens Studio** を開けます。
+   - ステータスバーに `jj: @ <change id> "<subject>"`（サブディレクトリ内や複数リポジトリがある場合はリポジトリの場所付き）を常時表示し、クリックひとつで **JJ Lens Studio** を開けます。
 
 3. **JJ Lens Studio（エディタ領域の統合 Webview パネル）**
-   - **JJ Lens: Open JJ Lens Studio** を実行すると、4つのタブ・言語切替スイッチ（`日本語` / `English`）・下部コマンドバーを備えた統合パネルが開きます。
+   - **JJ Lens: Open JJ Lens Studio** を実行すると、4つのタブ・ヘッダーのリポジトリ場所表示＆切替セレクタ（複数ある場合）・言語切替スイッチ（`日本語` / `English`）・下部コマンドバーを備えた統合パネルが開きます。
      - **Visual Graph & GUI（ビジュアルグラフ & インスペクタ）**:
        - 色分けされたレーンを持つ SVG コミットグラフを表示します（`@` は緑のリング、イミュータブルなリビジョンは鍵アイコン、コンフリクトは赤バッジ、空のチェンジは破線ノード、ブックマークやタグはカラーピルで表示）。
        - ワンクリックのプリセットチップ（`trunk()..@`, `mine()`, `all()`, `conflicts()`, `mutable()`）付き Revset フィルタ。
@@ -108,15 +109,16 @@ All commands are available in the Command Palette (`F1` or `Ctrl+Shift+P` / `Cmd
 ### 📋 動作要件 (Requirements)
 
 - `jj`（[Jujutsu](https://jj-vcs.github.io/jj/)）がインストールされていること（`0.47` 向けに開発）。
-- ワークスペースフォルダが Jujutsu リポジトリ（`.jj`）内にあること。
+- ワークスペースフォルダ内（`jj-lens.scanDepth` で指定した深さまでのサブディレクトリを含む）に Jujutsu リポジトリ（`.jj`）が存在すること。
 
 ### ⚙️ 設定 (Settings)
 
-| 設定項目           | デフォルト値 | 説明                                                                             |
-| ------------------ | ------------ | -------------------------------------------------------------------------------- |
-| `jj-lens.jjPath`   | `jj`         | `jj` 実行ファイルのパス。                                                        |
-| `jj-lens.revset`   | `""`         | グラフに表示する Revset。空欄の場合は `jj` のデフォルト（`revsets.log`）を使用。 |
-| `jj-lens.logLimit` | `200`        | 読み込むリビジョンおよびオペレーション履歴の最大件数。                           |
+| 設定項目            | デフォルト値 | 説明                                                                                        |
+| ------------------- | ------------ | ------------------------------------------------------------------------------------------- |
+| `jj-lens.jjPath`    | `jj`         | `jj` 実行ファイルのパス。                                                                   |
+| `jj-lens.revset`    | `""`         | グラフに表示する Revset。空欄の場合は `jj` のデフォルト（`revsets.log`）を使用。            |
+| `jj-lens.logLimit`  | `200`        | 読み込むリビジョンおよびオペレーション履歴の最大件数。                                      |
+| `jj-lens.scanDepth` | `6`          | ワークスペース内で `.jj` リポジトリを再帰スキャンする最大深度（`0` で直下のみをチェック）。 |
 
 ### ⌨️ 主なコマンド (Commands)
 
@@ -125,6 +127,7 @@ All commands are available in the Command Palette (`F1` or `Ctrl+Shift+P` / `Cmd
 | コマンド                                                   | 説明                                                           |
 | ---------------------------------------------------------- | -------------------------------------------------------------- |
 | `JJ Lens: Open JJ Lens Studio`                             | ビジュアルグラフ・インスペクタ・タイムライン・ガイドを統合表示 |
+| `JJ Lens: Switch Repository…`                              | ワークスペース内で検知した Jujutsu リポジトリを切り替え        |
 | `JJ Lens: New Change`                                      | 新しいチェンジを作成（`jj new`）                               |
 | `JJ Lens: New Merge Change…`                               | 複数の親リビジョンを指定してマージチェンジを作成               |
 | `JJ Lens: Commit (Describe @ and Start a New Change)…`     | `@` に説明を付けて新しい作業コピーを開始（`jj commit`）        |
@@ -143,7 +146,6 @@ All commands are available in the Command Palette (`F1` or `Ctrl+Shift+P` / `Cmd
 - Before / After の予測グラフは画面上に読み込まれているリビジョンから計算されるため、現在の Revset 外にあるリビジョンは考慮されません。
 - ファイルの分割（Split）および移動（Move）はファイル単位で動作し、ハンク単位の指定には未対応です。
 - 説明文がある2つのリビジョンを Squash した場合、統合先（destination）の説明文が維持されます。
-- マルチプルワークスペースの場合、最初に見つかった `jj` リポジトリのみが表示されます。
 - マージリビジョンの Diff は第1親（first parent）との比較のみを表示します。
 
 ---
