@@ -1,10 +1,19 @@
 import * as path from 'path';
 import * as vscode from 'vscode';
+import { RepoEntry } from './jj/discover';
 import { displayBookmarks, FileChange, Revision, revId, subject } from './jj/parse';
 import { Repository } from './repository';
 import { GUIDE_LINKS, Lang, QUICK_ACTIONS, SIDEBAR, SidebarAction, tr } from './webview/guideContent';
 
 export const CONTENT_SCHEME = 'jj-lens';
+
+/** The active repository row shown at the top of the Working Copy view. */
+export class RepositoryNode {
+	constructor(
+		readonly entry: RepoEntry,
+		readonly total: number,
+	) {}
+}
 
 /** The summary row of a revision (the working copy, in the sidebar). */
 export class RevisionNode {
@@ -26,7 +35,7 @@ class InfoNode {
 	) {}
 }
 
-export type WorkingCopyNode = RevisionNode | FileNode | InfoNode;
+export type WorkingCopyNode = RepositoryNode | RevisionNode | FileNode | InfoNode;
 
 function revisionTooltip(rev: Revision): vscode.MarkdownString {
 	const md = new vscode.MarkdownString();
@@ -100,6 +109,24 @@ function fileItem(root: string, node: FileNode): vscode.TreeItem {
 	return item;
 }
 
+function repositoryItem(node: RepositoryNode, lang: Lang): vscode.TreeItem {
+	const { entry, total } = node;
+	const item = new vscode.TreeItem(entry.name);
+	item.description = total > 1 ? `${entry.location} (${total})` : entry.location;
+	item.iconPath = new vscode.ThemeIcon('repo');
+	const md = new vscode.MarkdownString();
+	md.appendMarkdown(`**Repository** \`${entry.name}\`\n\n`);
+	md.appendMarkdown(`**${tr(lang, SIDEBAR.repoLocation)}:** \`${entry.location}\`  \n`);
+	md.appendMarkdown(`\`${entry.root}\``);
+	if (total > 1) {
+		md.appendMarkdown(`\n\n_${tr(lang, SIDEBAR.switchRepo)} (${total})_`);
+	}
+	item.tooltip = md;
+	item.contextValue = 'repository';
+	item.command = { command: 'jj-lens.selectRepository', title: tr(lang, SIDEBAR.switchRepo) };
+	return item;
+}
+
 /** The working copy (`@`): its summary and its changed files. */
 export class WorkingCopyProvider implements vscode.TreeDataProvider<WorkingCopyNode> {
 	private readonly emitter = new vscode.EventEmitter<void>();
@@ -109,6 +136,8 @@ export class WorkingCopyProvider implements vscode.TreeDataProvider<WorkingCopyN
 	constructor(
 		private readonly repo: () => Repository | undefined,
 		private readonly lang: () => Lang,
+		private readonly activeRepo: () => RepoEntry | undefined,
+		private readonly repoCount: () => number,
 	) {}
 
 	/** Shows `rev` as the working copy. */
@@ -118,6 +147,9 @@ export class WorkingCopyProvider implements vscode.TreeDataProvider<WorkingCopyN
 	}
 
 	getTreeItem(node: WorkingCopyNode): vscode.TreeItem {
+		if (node instanceof RepositoryNode) {
+			return repositoryItem(node, this.lang());
+		}
 		if (node instanceof RevisionNode) {
 			return revisionItem(node.rev, this.lang());
 		}
@@ -135,7 +167,12 @@ export class WorkingCopyProvider implements vscode.TreeDataProvider<WorkingCopyN
 		if (!repo || !rev || node) {
 			return [];
 		}
-		const nodes: WorkingCopyNode[] = [new RevisionNode(rev)];
+		const nodes: WorkingCopyNode[] = [];
+		const active = this.activeRepo();
+		if (active) {
+			nodes.push(new RepositoryNode(active, this.repoCount()));
+		}
+		nodes.push(new RevisionNode(rev));
 		if (rev.conflict) {
 			nodes.push(
 				new InfoNode(

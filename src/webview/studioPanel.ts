@@ -106,6 +106,11 @@ export class StudioPanel implements vscode.Disposable {
 		return this.panel !== undefined;
 	}
 
+	resetSelection(): void {
+		this.selectedChange = undefined;
+		this.selected = undefined;
+	}
+
 	open(tab?: string, section?: string): void {
 		const target = tab && TABS.includes(tab) ? { tab, section } : undefined;
 		if (this.panel) {

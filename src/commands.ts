@@ -1,11 +1,16 @@
 import * as path from 'path';
 import * as vscode from 'vscode';
+import { RepoEntry } from './jj/discover';
 import { displayBookmarks, FileChange, fileset, replaceSubject, Revision, revId, subject } from './jj/parse';
 import { Repository } from './repository';
 import { ContentProvider, FileNode, RevisionNode } from './views';
 
 export interface CommandContext {
 	repo: () => Repository | undefined;
+	repositories: () => readonly RepoEntry[];
+	activeRepo: () => RepoEntry | undefined;
+	selectRepository: (root: string) => Promise<void>;
+	rescanRepositories: () => Promise<void>;
 	/** Revisions of the current log revset, loaded on demand. */
 	revisions: () => Promise<Revision[]>;
 	refresh: () => void;
@@ -148,7 +153,36 @@ export function registerCommands(ctx: CommandContext): vscode.Disposable {
 	const workingCopy = async (): Promise<Revision | undefined> => requireRepo(ctx)?.workingCopy();
 
 	const commands: Record<string, (...args: unknown[]) => unknown> = {
-		refresh: () => ctx.refresh(),
+		refresh: () => ctx.rescanRepositories(),
+
+		selectRepository: async (arg) => {
+			if (typeof arg === 'string') {
+				await ctx.selectRepository(arg);
+				return;
+			}
+			const repos = ctx.repositories();
+			if (!repos.length) {
+				void vscode.window.showWarningMessage('JJ Lens: no Jujutsu repository found in this workspace.');
+				return;
+			}
+			const active = ctx.activeRepo()?.root;
+			const picked = await vscode.window.showQuickPick(
+				repos.map((entry) => ({
+					label: `${entry.root === active ? '$(check) ' : '$(repo) '}${entry.name}`,
+					description: entry.location,
+					detail: entry.root,
+					root: entry.root,
+				})),
+				{
+					placeHolder: 'Select Jujutsu repository',
+					matchOnDescription: true,
+					matchOnDetail: true,
+				},
+			);
+			if (picked) {
+				await ctx.selectRepository(picked.root);
+			}
+		},
 
 		openStudio: (tab, section) =>
 			ctx.openStudio(typeof tab === 'string' ? tab : undefined, typeof section === 'string' ? section : undefined),
