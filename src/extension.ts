@@ -167,6 +167,28 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
 				repo.notifyChanged();
 			}
 		}),
+		vscode.workspace.onDidCreateFiles((event) => {
+			if (event.files.some((uri) => repo?.contains(uri))) {
+				repo?.notifyChanged();
+			}
+		}),
+		vscode.workspace.onDidDeleteFiles((event) => {
+			if (event.files.some((uri) => repo?.contains(uri))) {
+				repo?.notifyChanged();
+			}
+		}),
+		vscode.workspace.onDidRenameFiles((event) => {
+			if (event.files.some((file) => repo?.contains(file.oldUri) || repo?.contains(file.newUri))) {
+				repo?.notifyChanged();
+			}
+		}),
+		...(typeof vscode.window.onDidEndTerminalShellExecution === 'function'
+			? [
+					vscode.window.onDidEndTerminalShellExecution(() => {
+						repo?.notifyChanged();
+					}),
+				]
+			: []),
 		vscode.window.onDidChangeWindowState((state) => {
 			if (state.focused) {
 				repo?.notifyChanged();

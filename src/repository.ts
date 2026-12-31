@@ -16,6 +16,7 @@ import {
 	parseOpLog,
 	Revision,
 } from './jj/parse';
+import { resolveJjRepoDir, watchJjRepo } from './jj/watch';
 
 export class Repository implements vscode.Disposable {
 	private readonly changeEmitter = new vscode.EventEmitter<void>();
@@ -30,14 +31,21 @@ export class Repository implements vscode.Disposable {
 		private readonly jj: Jj,
 	) {
 		// Every jj operation rewrites the op heads, including ones run in a terminal.
-		const watcher = vscode.workspace.createFileSystemWatcher(
-			new vscode.RelativePattern(vscode.Uri.file(root), '.jj/repo/op_heads/heads/*'),
-		);
-		this.disposables.push(
-			watcher,
-			watcher.onDidCreate(() => this.notifyChanged()),
-			watcher.onDidDelete(() => this.notifyChanged()),
-		);
+		const fsWatcher = watchJjRepo(root, () => this.notifyChanged());
+		this.disposables.push(fsWatcher);
+		if (!fsWatcher.watching) {
+			const repoDir = resolveJjRepoDir(root);
+			const pattern = repoDir
+				? new vscode.RelativePattern(vscode.Uri.file(path.join(repoDir, 'op_heads', 'heads')), '*')
+				: new vscode.RelativePattern(vscode.Uri.file(root), '.jj/repo/op_heads/heads/*');
+			const watcher = vscode.workspace.createFileSystemWatcher(pattern);
+			this.disposables.push(
+				watcher,
+				watcher.onDidCreate(() => this.notifyChanged()),
+				watcher.onDidChange(() => this.notifyChanged()),
+				watcher.onDidDelete(() => this.notifyChanged()),
+			);
+		}
 	}
 
 	static async detect(jj: Jj, folder: string): Promise<string | undefined> {
