@@ -1,7 +1,7 @@
 {
 	"name": "jj-lens",
 	"displayName": "JJ Lens",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"description": "Browse the Jujutsu (jj) log, inspect changes, and run jj actions from VS Code.",
 	"categories": [
 		"Other",
